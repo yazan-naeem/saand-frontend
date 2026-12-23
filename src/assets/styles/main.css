@@ -10,11 +10,11 @@
     scroll-behavior: smooth;
   }
 
-  html[dir="rtl"] {
+  html[dir='rtl'] {
     direction: rtl;
   }
 
-  html[dir="ltr"] {
+  html[dir='ltr'] {
     direction: ltr;
   }
 
@@ -40,7 +40,9 @@
 /* ================= تأثيرات الانتقال بين الصفحات (Page Transitions) ================= */
 .page-fade-enter-active,
 .page-fade-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
 }
 
 .page-fade-enter-from {

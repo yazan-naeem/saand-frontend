@@ -7,13 +7,13 @@
       class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity"
     ></div>
 
-    <!-- الشريط الجانبي -->
+    <!-- الشريط الجانبي: مثبت صراحة في أقصى اليسار (left-0) بحد فاصل أيمن (border-r) -->
     <aside
       :class="[
-        'fixed top-0 bottom-0 z-50 flex flex-col bg-saand-dark dark:bg-slate-900 border-e border-slate-700/60 dark:border-slate-800 transition-all duration-300 text-white',
+        'fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-saand-dark dark:bg-slate-900 border-r border-slate-700/60 dark:border-slate-800 transition-all duration-300 text-white shadow-xl',
         isCollapsed ? 'w-20' : 'w-72',
-        isMobileOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0',
-        'end-0'
+        // التجاوب مع الهواتف: يخرج لليسار -translate-x-full ويدخل بسلاسة عند الفتح
+        isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       ]"
     >
       <!-- الشعار وزر الطي -->
@@ -28,22 +28,24 @@
           </div>
         </router-link>
 
+        <!-- زر طي القائمة للشاشات الكبيرة -->
         <button
           @click="$emit('toggle-collapse')"
           class="hidden lg:flex p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition"
           :title="isCollapsed ? 'توسيع القائمة' : 'طي القائمة'"
         >
           <svg class="w-5 h-5 transition-transform duration-200" :class="{ 'rotate-180': isCollapsed }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
           </svg>
         </button>
 
+        <!-- زر إغلاق للموبايل -->
         <button @click="$emit('close-mobile')" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white">
           ✕
         </button>
       </div>
 
-      <!-- قائمة الروابط -->
+      <!-- قائمة الروابط القابلة للتمرير الداخلي -->
       <div class="flex-1 overflow-y-auto px-3 py-6 space-y-6">
         <div v-for="(section, secIdx) in menuSections" :key="secIdx" class="space-y-1">
           <div v-if="!isCollapsed" class="px-3 text-[11px] font-bold text-slate-400 tracking-wider uppercase mb-2">

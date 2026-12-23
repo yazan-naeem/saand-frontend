@@ -1,23 +1,26 @@
 <template>
   <div class="min-h-[80vh] flex items-center justify-center px-4 py-12">
     <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-saand-border dark:border-slate-800 p-8 shadow-sm space-y-6 transition-colors">
-
+      
+      <!-- الشعار والعنوان الرسمي -->
       <div class="text-center space-y-2">
         <div class="w-12 h-12 bg-saand-primary dark:bg-saand-teal text-white rounded-2xl mx-auto flex items-center justify-center font-black text-2xl shadow">
           س
         </div>
         <h1 class="text-2xl font-black text-saand-dark dark:text-white">تسجيل الدخول</h1>
-        <p class="text-xs text-saand-gray dark:text-slate-400">أدخل بيانات حسابك المسجل لمتابعة نشاطك</p>
+        <p class="text-xs text-saand-gray dark:text-slate-400">أدخل بيانات حسابك المعتمد للوصول إلى المنظومة</p>
       </div>
 
+      <!-- نموذج تسجيل الدخول الآمن -->
       <form @submit.prevent="handleSubmit" class="space-y-4">
-
-        <!-- رسالة الخطأ -->
+        
+        <!-- رسالة الخطأ إن وُجدت -->
         <div v-if="errorMessage" class="p-3.5 bg-red-50 dark:bg-red-950/40 border border-saand-red text-saand-red dark:text-red-300 text-xs rounded-xl font-bold leading-relaxed flex items-start gap-2">
           <span class="text-sm">⚠️</span>
-          <span>{{ errorMessage }}</span>
+          <span class="break-words">{{ errorMessage }}</span>
         </div>
 
+        <!-- حقل اسم المستخدم أو البريد -->
         <div>
           <label class="block text-xs font-bold text-saand-dark dark:text-slate-300 mb-1.5">البريد الإلكتروني أو اسم المستخدم:</label>
           <input
@@ -29,7 +32,7 @@
           />
         </div>
 
-        <!-- حقل كلمة المرور مع زر إظهار وإخفاء -->
+        <!-- حقل كلمة المرور مع زر الإظهار والإخفاء 👁️ -->
         <div>
           <label class="block text-xs font-bold text-saand-dark dark:text-slate-300 mb-1.5">كلمة المرور:</label>
           <div class="relative">
@@ -57,46 +60,20 @@
           </div>
         </div>
 
+        <!-- زر الدخول الرسمي -->
         <button
           type="submit"
           :disabled="loading"
           class="w-full py-3.5 bg-saand-primary hover:bg-saand-dark dark:bg-saand-teal dark:hover:bg-[#12667d] text-white rounded-xl text-xs font-bold shadow transition disabled:opacity-50"
         >
-          {{ loading ? 'جارِ التحقق وتوجيهك...' : 'دخول إلى المنصة' }}
+          {{ loading ? 'جارِ التحقق...' : 'دخول إلى المنصة' }}
         </button>
       </form>
 
-      <!-- أدوار تجريبية سريعة -->
-      <div class="pt-4 border-t border-saand-border dark:border-slate-800 space-y-2">
-        <span class="text-[11px] font-bold text-saand-gray dark:text-slate-400 block text-center">أو اختر أحد الحسابات المسجلة للتجربة:</span>
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            @click="quickFill('admin@saand.org')"
-            class="p-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-[11px] font-bold border border-slate-200 dark:border-slate-700 text-saand-dark dark:text-slate-200 transition"
-          >
-            مدير (Admin)
-          </button>
-          <button
-            type="button"
-            @click="quickFill('mod@saand.org')"
-            class="p-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-[11px] font-bold border border-slate-200 dark:border-slate-700 text-saand-dark dark:text-slate-200 transition"
-          >
-            مشرف (Mod)
-          </button>
-          <button
-            type="button"
-            @click="quickFill('user@saand.org')"
-            class="p-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-[11px] font-bold border border-slate-200 dark:border-slate-700 text-saand-dark dark:text-slate-200 transition"
-          >
-            مستخدم عادي
-          </button>
-        </div>
-      </div>
-
-      <div class="text-center text-xs text-saand-gray dark:text-slate-400">
+      <!-- رابط إنشاء حساب جديد للعامة -->
+      <div class="text-center text-xs text-saand-gray dark:text-slate-400 pt-2 border-t border-saand-border dark:border-slate-800">
         ليس لديك حساب بعد؟
-        <router-link to="/register" class="text-saand-teal font-bold hover:underline mr-1">إنشاء حساب جديد الآن</router-link>
+        <router-link to="/register" class="text-saand-teal font-bold hover:underline mr-1">إنشاء حساب جديد</router-link>
       </div>
 
     </div>
@@ -117,13 +94,6 @@ const showPassword = ref(false);
 const errorMessage = ref('');
 const loading = ref(false);
 
-const quickFill = (userEmail) => {
-  email.value = userEmail;
-  password.value = 'Demo12345';
-  errorMessage.value = '';
-};
-
-// الدالة أصبحت الآن متزامنة تماماً (async/await)
 const handleSubmit = async () => {
   if (!email.value || !password.value) {
     errorMessage.value = 'يرجى تعبئة كافة الحقول المطلوبة.';
@@ -134,19 +104,18 @@ const handleSubmit = async () => {
   errorMessage.value = '';
 
   try {
-    // ننتظر حتى يرد السيرفر بالتوكن ويحدث الـ Store
     const loggedUser = await authStore.login({
-      email: email.value,
+      email: email.value.trim(),
       password: password.value
     });
 
-    // التوجيه الفوري والمباشر بنقرة واحدة
-    if (loggedUser.role === 'admin') {
+    if (loggedUser.role === 'admin' || loggedUser.role === 'super_admin') {
       await router.push('/admin');
     } else {
       await router.push('/user/dashboard');
     }
   } catch (err) {
+    console.error('تفاصيل خطأ تسجيل الدخول:', err);
     errorMessage.value = err.message || 'تعذر تسجيل الدخول. تأكد من صحة البيانات.';
   } finally {
     loading.value = false;

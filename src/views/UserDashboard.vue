@@ -387,7 +387,7 @@ const handleUpdateProfile = () => {
       saveErrorMessage.value = 'كلمة المرور الجديدة يجب ألا تقل عن 6 خانات.';
       return;
     }
-    updatedPayload.password = editForm.newPassword;
+updatedPayload.newPassword = editForm.newPassword;
   }
 
   authStore.updateUserProfile(updatedPayload);
