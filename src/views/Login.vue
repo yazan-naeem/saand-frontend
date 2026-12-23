@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-[80vh] flex items-center justify-center px-4 py-12">
     <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-saand-border dark:border-slate-800 p-8 shadow-sm space-y-6 transition-colors">
-      
-      <!-- الشعار والعنوان الرسمي -->
+
+      <!-- الشعار والعنوان -->
       <div class="text-center space-y-2">
         <div class="w-12 h-12 bg-saand-primary dark:bg-saand-teal text-white rounded-2xl mx-auto flex items-center justify-center font-black text-2xl shadow">
           س
@@ -11,30 +11,35 @@
         <p class="text-xs text-saand-gray dark:text-slate-400">أدخل بيانات حسابك المعتمد للوصول إلى المنظومة</p>
       </div>
 
-      <!-- نموذج تسجيل الدخول الآمن -->
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        
-        <!-- رسالة الخطأ إن وُجدت -->
+
+        <!-- رسالة الخطأ -->
         <div v-if="errorMessage" class="p-3.5 bg-red-50 dark:bg-red-950/40 border border-saand-red text-saand-red dark:text-red-300 text-xs rounded-xl font-bold leading-relaxed flex items-start gap-2">
           <span class="text-sm">⚠️</span>
           <span class="break-words">{{ errorMessage }}</span>
         </div>
 
-        <!-- حقل اسم المستخدم أو البريد -->
+        <!-- حقل اسم المستخدم أو البريد أو رقم الجوال -->
         <div>
-          <label class="block text-xs font-bold text-saand-dark dark:text-slate-300 mb-1.5">البريد الإلكتروني أو اسم المستخدم:</label>
+          <label class="block text-xs font-bold text-saand-dark dark:text-slate-300 mb-1.5">البريد الإلكتروني، اسم المستخدم، أو رقم الجوال:</label>
           <input
             v-model="email"
             type="text"
             required
-            placeholder="user@example.com"
+            placeholder="user@example.com أو 05XXXXXXXX"
             class="w-full px-4 py-3 bg-saand-bg dark:bg-slate-800 text-saand-dark dark:text-slate-100 rounded-xl border border-saand-border dark:border-slate-700 text-xs focus:ring-2 focus:ring-saand-primary focus:outline-none transition"
           />
         </div>
 
-        <!-- حقل كلمة المرور مع زر الإظهار والإخفاء 👁️ -->
+        <!-- حقل كلمة المرور مع زر الإظهار والإخفاء ورابط نسيت كلمة المرور -->
         <div>
-          <label class="block text-xs font-bold text-saand-dark dark:text-slate-300 mb-1.5">كلمة المرور:</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-saand-dark dark:text-slate-300">كلمة المرور:</label>
+            <router-link to="/forgot-password" class="text-[11px] font-bold text-saand-teal hover:underline">
+              نسيت كلمة المرور؟
+            </router-link>
+          </div>
+
           <div class="relative">
             <input
               v-model="password"
@@ -60,7 +65,7 @@
           </div>
         </div>
 
-        <!-- زر الدخول الرسمي -->
+        <!-- زر الدخول -->
         <button
           type="submit"
           :disabled="loading"
@@ -70,7 +75,7 @@
         </button>
       </form>
 
-      <!-- رابط إنشاء حساب جديد للعامة -->
+      <!-- رابط إنشاء حساب جديد -->
       <div class="text-center text-xs text-saand-gray dark:text-slate-400 pt-2 border-t border-saand-border dark:border-slate-800">
         ليس لديك حساب بعد؟
         <router-link to="/register" class="text-saand-teal font-bold hover:underline mr-1">إنشاء حساب جديد</router-link>
