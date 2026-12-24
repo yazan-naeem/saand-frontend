@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-
+    
     <!-- رأس الصفحة مع الإجراءات -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-saand-border dark:border-slate-800">
       <div>
@@ -27,7 +27,7 @@
       </div>
     </div>
 
-    <!-- شريط البحث والفلترة حسب الرتب والحالة -->
+    <!-- شريط البحث والفلترة -->
     <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-saand-border dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="relative w-full md:w-80">
         <input
@@ -90,7 +90,7 @@
           </thead>
           <tbody class="divide-y divide-saand-border dark:divide-slate-800">
             <tr v-for="user in filteredUsers" :key="user.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-
+              
               <!-- الاسم والصورة والمعرف -->
               <td class="p-4">
                 <div class="flex items-center gap-3">
@@ -162,7 +162,6 @@
               <!-- إجراءات التحكم التفصيلية -->
               <td class="p-4 text-center">
                 <div class="flex items-center justify-center gap-1.5">
-                  <!-- زر فحص الملف والنشاط الكامل -->
                   <button
                     @click="viewUserProfile(user)"
                     class="p-1.5 rounded-lg text-saand-teal hover:bg-sky-50 dark:hover:bg-slate-800 transition"
@@ -171,7 +170,6 @@
                     👁️
                   </button>
 
-                  <!-- زر تعديل البيانات -->
                   <button
                     @click="openEditUserModal(user)"
                     class="p-1.5 rounded-lg text-saand-primary dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-slate-800 transition"
@@ -180,7 +178,6 @@
                     ✏️
                   </button>
 
-                  <!-- زر حذف الحساب -->
                   <button
                     v-if="user.id !== authStore.user?.id"
                     @click="handleDeleteUser(user)"
@@ -202,11 +199,9 @@
       </div>
     </div>
 
-    <!-- ================= 1. نافذة عرض ملف ونشاط المستخدم (User Profile Modal) ================= -->
+    <!-- نافذة عرض ملف ونشاط المستخدم (User Profile Modal) -->
     <div v-if="showProfileModal && selectedUserDetail" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto border border-saand-border dark:border-slate-800 shadow-2xl">
-
-        <!-- رأس الملف التعريفي -->
         <div class="flex items-center justify-between border-b border-saand-border dark:border-slate-800 pb-4">
           <div class="flex items-center gap-4">
             <div class="w-14 h-14 rounded-2xl overflow-hidden bg-saand-teal/20 text-saand-teal font-black flex items-center justify-center text-xl border border-saand-teal/30">
@@ -227,7 +222,6 @@
           <button @click="showProfileModal = false" class="text-saand-gray hover:text-saand-dark text-lg font-bold">✕</button>
         </div>
 
-        <!-- سجل الاختبارات المنجزة من قِبل هذا المستخدم -->
         <div class="space-y-3">
           <h4 class="text-xs font-bold text-saand-dark dark:text-white flex items-center gap-2">
             <span>🎯</span>
@@ -253,7 +247,6 @@
           </div>
         </div>
 
-        <!-- المقالات المحفوظة في مفضلة المستخدم -->
         <div class="space-y-3">
           <h4 class="text-xs font-bold text-saand-dark dark:text-white flex items-center gap-2">
             <span>🔖</span>
@@ -280,11 +273,10 @@
         <div class="pt-2 border-t border-saand-border dark:border-slate-800 flex justify-end">
           <button @click="showProfileModal = false" class="px-5 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold">إغلاق</button>
         </div>
-
       </div>
     </div>
 
-    <!-- ================= 2. نافذة إضافة أو تعديل مستخدم (User Form Modal) ================= -->
+    <!-- نافذة إضافة أو تعديل مستخدم (User Form Modal) -->
     <div v-if="showUserModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-4 border border-saand-border dark:border-slate-800 shadow-2xl">
         <div class="flex items-center justify-between border-b border-saand-border dark:border-slate-800 pb-3">
@@ -401,7 +393,7 @@ const loadUsers = async () => {
   isLoading.value = true;
   try {
     const response = await api.get('/admin/users');
-    usersList.value = response.data.data || [];
+    usersList.value = response.data?.data || [];
     authStore.users = usersList.value;
   } catch (error) {
     console.error('تعذر جلب المستخدمين:', error);
@@ -429,7 +421,6 @@ const filteredUsers = computed(() => {
   });
 });
 
-// معاينة ملف المستخدم التفصيلي
 const viewUserProfile = async (user) => {
   try {
     const response = await api.get(`/admin/users/${user.id}`);
@@ -440,18 +431,23 @@ const viewUserProfile = async (user) => {
   }
 };
 
-// تبديل الرتبة السريع
+// تعديل الرتبة السريع مع التعامل السلس مع الاستجابة
 const handleRoleChange = async (user, newRole) => {
+  const previousRole = user.role;
+  user.role = newRole; // تحديث فوري بالواجهة
+
   try {
-    await api.put(`/admin/users/${user.id}/role`, { role: newRole });
-    user.role = newRole;
+    const res = await api.put(`/admin/users/${user.id}/role`, { role: newRole });
+    if (res.data?.status === 'error') {
+      throw new Error(res.data.message);
+    }
   } catch (err) {
-    alert(err.response?.data?.message || 'فشل تحديث رتبة المستخدم');
-    loadUsers();
+    user.role = previousRole; // استعادة الرتبة السابقة عند الفشل
+    alert(err.response?.data?.message || err.message || 'فشل تحديث رتبة المستخدم.');
+    await loadUsers();
   }
 };
 
-// تبديل حالة الحساب
 const handleStatusToggle = async (user) => {
   try {
     const response = await api.put(`/admin/users/${user.id}/status`);
@@ -461,7 +457,6 @@ const handleStatusToggle = async (user) => {
   }
 };
 
-// نافذة إنشاء مستخدم جديد
 const openCreateUserModal = () => {
   isEditingUser.value = false;
   currentUserId.value = null;
@@ -474,7 +469,6 @@ const openCreateUserModal = () => {
   showUserModal.value = true;
 };
 
-// نافذة تعديل مستخدم قائم
 const openEditUserModal = (user) => {
   isEditingUser.value = true;
   currentUserId.value = user.id;
@@ -487,37 +481,44 @@ const openEditUserModal = (user) => {
   showUserModal.value = true;
 };
 
-// حفظ النموذج (إنشاء أو تعديل)
 const saveUserForm = async () => {
   try {
     if (isEditingUser.value) {
-      await api.put(`/admin/users/${currentUserId.value}`, userForm);
+      const res = await api.put(`/admin/users/${currentUserId.value}`, userForm);
+      if (res.data?.status === 'error') throw new Error(res.data.message);
       alert('تم تحديث بيانات المستخدم بنجاح!');
     } else {
-      await api.post('/register', {
+      const res = await api.post('/register', {
         fullName: userForm.fullName,
         username: userForm.username,
         email: userForm.email,
         password: userForm.password || 'DemoUser123',
         role: userForm.role
       });
+      if (res.data?.status === 'error') throw new Error(res.data.message);
       alert('تم إنشاء المستخدم الجديد بنجاح!');
     }
     showUserModal.value = false;
     await loadUsers();
   } catch (err) {
-    alert(err.response?.data?.message || 'حدث خطأ أثناء حفظ البيانات.');
+    alert(err.response?.data?.message || err.message || 'حدث خطأ أثناء حفظ البيانات.');
   }
 };
 
-// حذف مستخدم
+// حذف مستخدم مع حذف فوري وتأكيد سليم
 const handleDeleteUser = async (user) => {
   if (confirm(`هل أنت متأكد من حذف حساب (${user.fullName}) نهائياً؟ سيتم مسح كافة سجلاته من قاعدة البيانات.`)) {
     try {
-      await api.delete(`/admin/users/${user.id}`);
+      const res = await api.delete(`/admin/users/${user.id}`);
+      if (res.data?.status === 'error') {
+        throw new Error(res.data.message);
+      }
+      // إزالة المستخدم فوراً من الجدول
       usersList.value = usersList.value.filter(u => u.id !== user.id);
+      alert('تم حذف الحساب بنجاح من قاعدة البيانات.');
     } catch (err) {
-      alert('فشل حذف الحساب.');
+      alert(err.response?.data?.message || err.message || 'فشل حذف الحساب.');
+      await loadUsers();
     }
   }
 };
