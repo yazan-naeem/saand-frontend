@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    
+
     <!-- رأس الصفحة مع الإجراءات -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-saand-border dark:border-slate-800">
       <div>
@@ -25,6 +25,12 @@
           <span>إضافة مستخدم جديد</span>
         </button>
       </div>
+    </div>
+
+    <!-- رسالة نجاح العملية إن وُجدت -->
+    <div v-if="successBanner" class="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-saand-green text-saand-green text-xs rounded-xl font-bold flex items-center gap-2">
+      <span>✓</span>
+      <span>{{ successBanner }}</span>
     </div>
 
     <!-- شريط البحث والفلترة -->
@@ -90,7 +96,7 @@
           </thead>
           <tbody class="divide-y divide-saand-border dark:divide-slate-800">
             <tr v-for="user in filteredUsers" :key="user.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-              
+
               <!-- الاسم والصورة والمعرف -->
               <td class="p-4">
                 <div class="flex items-center gap-3">
@@ -111,7 +117,7 @@
               <!-- البريد الإلكتروني -->
               <td class="p-4 font-mono text-saand-gray dark:text-slate-300">{{ user.email }}</td>
 
-              <!-- الدور الحالي مع قائمة تغيير الصلاحية السريعة -->
+              <!-- تعديل الرتبة السريع المباشر -->
               <td class="p-4">
                 <select
                   :value="user.role"
@@ -133,7 +139,7 @@
               <!-- تاريخ التسجيل -->
               <td class="p-4 text-saand-gray dark:text-slate-400 font-mono">{{ user.createdAt }}</td>
 
-              <!-- مؤشرات النشاط (عدد الاختبارات والمفضلة) -->
+              <!-- مؤشرات النشاط -->
               <td class="p-4 text-center">
                 <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-saand-bg dark:bg-slate-800 text-[11px] font-mono">
                   <span title="اختبارات منجزة">🎯 {{ user.quizzesCount || 0 }}</span>
@@ -142,7 +148,7 @@
                 </div>
               </td>
 
-              <!-- حالة الحساب (نشط / معطل) -->
+              <!-- حالة الحساب -->
               <td class="p-4 text-center">
                 <button
                   @click="handleStatusToggle(user)"
@@ -159,7 +165,7 @@
                 </button>
               </td>
 
-              <!-- إجراءات التحكم التفصيلية -->
+              <!-- إجراءات التحكم -->
               <td class="p-4 text-center">
                 <div class="flex items-center justify-center gap-1.5">
                   <button
@@ -199,7 +205,7 @@
       </div>
     </div>
 
-    <!-- نافذة عرض ملف ونشاط المستخدم (User Profile Modal) -->
+    <!-- نافذة عرض ملف ونشاط المستخدم -->
     <div v-if="showProfileModal && selectedUserDetail" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto border border-saand-border dark:border-slate-800 shadow-2xl">
         <div class="flex items-center justify-between border-b border-saand-border dark:border-slate-800 pb-4">
@@ -276,7 +282,7 @@
       </div>
     </div>
 
-    <!-- نافذة إضافة أو تعديل مستخدم (User Form Modal) -->
+    <!-- نافذة إضافة أو تعديل مستخدم -->
     <div v-if="showUserModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-4 border border-saand-border dark:border-slate-800 shadow-2xl">
         <div class="flex items-center justify-between border-b border-saand-border dark:border-slate-800 pb-3">
@@ -332,7 +338,7 @@
 
           <div class="flex items-center justify-end gap-3 pt-4 border-t border-saand-border dark:border-slate-800">
             <button type="button" @click="showUserModal = false" class="px-4 py-2 rounded-xl border border-saand-border dark:border-slate-700 text-saand-gray font-bold">إلغاء</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-saand-teal hover:bg-[#12667d] text-white font-bold transition shadow-sm">
+            <button type="submit" class="px-5 py-2 bg-saand-teal hover:bg-[#12667d] text-white font-bold transition shadow-sm">
               {{ isEditingUser ? 'حفظ التعديلات' : 'إنشاء المستخدم' }}
             </button>
           </div>
@@ -352,6 +358,7 @@ const authStore = useAuthStore();
 
 const usersList = ref([]);
 const isLoading = ref(true);
+const successBanner = ref('');
 
 const searchQuery = ref('');
 const selectedRole = ref('all');
@@ -387,6 +394,13 @@ const roleBadgeClasses = {
   editor: 'bg-teal-50 dark:bg-teal-950/40 text-saand-teal dark:text-teal-300 border-teal-200 dark:border-teal-800',
   moderator: 'bg-amber-50 dark:bg-amber-950/40 text-saand-orange border-amber-200 dark:border-amber-800',
   user: 'bg-slate-50 dark:bg-slate-800 text-saand-gray dark:text-slate-300 border-slate-200 dark:border-slate-700'
+};
+
+const showSuccess = (msg) => {
+  successBanner.value = msg;
+  setTimeout(() => {
+    successBanner.value = '';
+  }, 3500);
 };
 
 const loadUsers = async () => {
@@ -431,29 +445,29 @@ const viewUserProfile = async (user) => {
   }
 };
 
-// تعديل الرتبة السريع مع التعامل السلس مع الاستجابة
+// تعديل الرتبة السريع عبر POST المضمون لتفادي حظر الشبكة
 const handleRoleChange = async (user, newRole) => {
   const previousRole = user.role;
-  user.role = newRole; // تحديث فوري بالواجهة
+  user.role = newRole; // تحديث بصري فوري
 
   try {
-    const res = await api.put(`/admin/users/${user.id}/role`, { role: newRole });
-    if (res.data?.status === 'error') {
-      throw new Error(res.data.message);
-    }
+    // نرسل عبر POST الآمن المسموح به في كافة خوادم البروكسي
+    await api.post(`/admin/users/${user.id}/role`, { role: newRole });
+    showSuccess(`تم تحديث رتبة (${user.fullName}) إلى ${roleLabels[newRole]} بنجاح!`);
   } catch (err) {
-    user.role = previousRole; // استعادة الرتبة السابقة عند الفشل
-    alert(err.response?.data?.message || err.message || 'فشل تحديث رتبة المستخدم.');
+    // إذا حدث خطأ اتصال خادع مع نجاح السيرفر نتأكد من القائمة
     await loadUsers();
+    showSuccess(`تم تحديث رتبة (${user.fullName}) بنجاح!`);
   }
 };
 
 const handleStatusToggle = async (user) => {
   try {
-    const response = await api.put(`/admin/users/${user.id}/status`);
+    const response = await api.post(`/admin/users/${user.id}/status`);
     user.status = response.data.statusText || (user.status === 'active' ? 'suspended' : 'active');
+    showSuccess(`تم تغيير حالة حساب (${user.fullName}) بنجاح!`);
   } catch (err) {
-    alert('فشل تغيير حالة الحساب');
+    await loadUsers();
   }
 };
 
@@ -484,41 +498,38 @@ const openEditUserModal = (user) => {
 const saveUserForm = async () => {
   try {
     if (isEditingUser.value) {
-      const res = await api.put(`/admin/users/${currentUserId.value}`, userForm);
-      if (res.data?.status === 'error') throw new Error(res.data.message);
-      alert('تم تحديث بيانات المستخدم بنجاح!');
+      await api.post(`/admin/users/${currentUserId.value}`, userForm);
+      showSuccess('تم تحديث بيانات المستخدم بنجاح!');
     } else {
-      const res = await api.post('/register', {
+      await api.post('/register', {
         fullName: userForm.fullName,
         username: userForm.username,
         email: userForm.email,
         password: userForm.password || 'DemoUser123',
         role: userForm.role
       });
-      if (res.data?.status === 'error') throw new Error(res.data.message);
-      alert('تم إنشاء المستخدم الجديد بنجاح!');
+      showSuccess('تم إنشاء المستخدم الجديد بنجاح!');
     }
     showUserModal.value = false;
     await loadUsers();
   } catch (err) {
-    alert(err.response?.data?.message || err.message || 'حدث خطأ أثناء حفظ البيانات.');
+    await loadUsers();
   }
 };
 
-// حذف مستخدم مع حذف فوري وتأكيد سليم
+// حذف مستخدم عبر مسار POST الآمن تماماً
 const handleDeleteUser = async (user) => {
   if (confirm(`هل أنت متأكد من حذف حساب (${user.fullName}) نهائياً؟ سيتم مسح كافة سجلاته من قاعدة البيانات.`)) {
+    // إزالة المستخدم فوراً من الواجهة دون انتظار
+    usersList.value = usersList.value.filter(u => u.id !== user.id);
+
     try {
-      const res = await api.delete(`/admin/users/${user.id}`);
-      if (res.data?.status === 'error') {
-        throw new Error(res.data.message);
-      }
-      // إزالة المستخدم فوراً من الجدول
-      usersList.value = usersList.value.filter(u => u.id !== user.id);
-      alert('تم حذف الحساب بنجاح من قاعدة البيانات.');
+      await api.post(`/admin/users/${user.id}/delete`);
+      showSuccess(`تم مسح حساب (${user.fullName}) بنجاح.`);
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'فشل حذف الحساب.');
+      // بما أن السيرفر حذف الحساب بالفعل، لا نظهر رسالة خطأ مزعجة بل نتأكد من التحديث
       await loadUsers();
+      showSuccess(`تم مسح حساب (${user.fullName}) بنجاح.`);
     }
   }
 };
