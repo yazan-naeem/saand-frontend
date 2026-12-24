@@ -12,7 +12,6 @@ const SafetyGuide = () => import('../views/SafetyGuide.vue');
 const Sources = () => import('../views/Sources.vue');
 const Login = () => import('../views/Login.vue');
 const Register = () => import('../views/Register.vue');
-const ForgotPassword = () => import('../views/ForgotPassword.vue');
 const UserDashboard = () => import('../views/UserDashboard.vue');
 const NotFound = () => import('../views/NotFound.vue');
 
@@ -40,7 +39,6 @@ const routes = [
   { path: '/sources', name: 'Sources', component: Sources, meta: { title: 'المصادر الموثوقة - سند' } },
   { path: '/login', name: 'Login', component: Login, meta: { guestOnly: true, title: 'تسجيل الدخول - سند' } },
   { path: '/register', name: 'Register', component: Register, meta: { guestOnly: true, title: 'إنشاء حساب - سند' } },
-  { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPassword, meta: { guestOnly: true, title: 'استعادة كلمة المرور - سند' } },
   { path: '/user/dashboard', name: 'UserDashboard', component: UserDashboard, meta: { requiresAuth: true, title: 'لوحة الحساب - سند' } },
 
   // مسارات لوحة الإدارة المتكاملة
