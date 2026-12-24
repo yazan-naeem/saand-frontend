@@ -1,34 +1,36 @@
 <template>
   <div>
-    <!-- خلفية تعتيم للموبايل -->
+    <!-- خلفية تعتيم الشاشة للموبايل عند فتح القائمة -->
     <div
       v-if="isMobileOpen"
       @click="$emit('close-mobile')"
-      class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity"
+      class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
     ></div>
 
-    <!-- الشريط الجانبي: مثبت صراحة في أقصى اليسار (left-0) بحد فاصل أيمن (border-r) -->
+    <!-- الشريط الجانبي: على الموبايل يكون دائماً عريضاً w-72 ويظهر الأسماء بوضوح -->
     <aside
       :class="[
-        'fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-saand-dark dark:bg-slate-900 border-r border-slate-700/60 dark:border-slate-800 transition-all duration-300 text-white shadow-xl',
-        isCollapsed ? 'w-20' : 'w-72',
-        // التجاوب مع الهواتف: يخرج لليسار -translate-x-full ويدخل بسلاسة عند الفتح
+        'fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-saand-dark dark:bg-slate-900 border-r border-slate-700/60 dark:border-slate-800 transition-all duration-300 text-white shadow-2xl',
+        // على الجوال دائماً بعرض كامل w-72 يظهر الأسماء، وعلى الكمبيوتر يتبع حالة الطي
+        'w-72 sm:w-80 max-w-[85vw]',
+        isCollapsed ? 'lg:w-20' : 'lg:w-72',
+        // حركة الفتح والإغلاق للجوال
         isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       ]"
     >
-      <!-- الشعار وزر الطي -->
-      <div class="h-20 flex items-center justify-between px-5 border-b border-slate-700/60 dark:border-slate-800">
+      <!-- رأس القائمة: الشعار وزر الإغلاق المنفصل -->
+      <div class="h-20 flex items-center justify-between px-5 border-b border-slate-700/60 dark:border-slate-800 flex-shrink-0">
         <router-link to="/admin" class="flex items-center gap-3 overflow-hidden">
           <div class="w-10 h-10 rounded-xl bg-saand-teal flex items-center justify-center text-white font-black text-xl flex-shrink-0 shadow-md">
             س
           </div>
-          <div v-if="!isCollapsed" class="whitespace-nowrap transition-opacity duration-200">
+          <div :class="['whitespace-nowrap transition-opacity duration-200', isCollapsed ? 'lg:hidden' : '']">
             <span class="text-lg font-black tracking-tight">سَنَد الإدارية</span>
             <span class="block text-[10px] text-saand-teal uppercase font-semibold">Security Control</span>
           </div>
         </router-link>
 
-        <!-- زر طي القائمة للشاشات الكبيرة -->
+        <!-- زر طي القائمة للشاشات الكبيرة فقط -->
         <button
           @click="$emit('toggle-collapse')"
           class="hidden lg:flex p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition"
@@ -39,20 +41,28 @@
           </svg>
         </button>
 
-        <!-- زر إغلاق للموبايل -->
-        <button @click="$emit('close-mobile')" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white">
+        <!-- زر إغلاق صريح وواضح للجوال دون أي تداخل مع الشعار -->
+        <button
+          @click="$emit('close-mobile')"
+          class="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white bg-slate-800/80 transition text-sm font-bold flex items-center justify-center"
+          title="إغلاق القائمة"
+        >
           ✕
         </button>
       </div>
 
-      <!-- قائمة الروابط القابلة للتمرير الداخلي -->
-      <div class="flex-1 overflow-y-auto px-3 py-6 space-y-6">
+      <!-- قائمة الروابط القابلة للتمرير مع الأسماء الظاهرة دائماً على الجوال -->
+      <div class="flex-1 overflow-y-auto px-3 py-5 space-y-6">
         <div v-for="(section, secIdx) in menuSections" :key="secIdx" class="space-y-1">
-          <div v-if="!isCollapsed" class="px-3 text-[11px] font-bold text-slate-400 tracking-wider uppercase mb-2">
+          <!-- عنوان المجموعة: ظاهر دائماً على الجوال ويختفي فقط عند طي الكمبيوتر -->
+          <div
+            :class="['px-3 text-[11px] font-bold text-slate-400 tracking-wider uppercase mb-2', isCollapsed ? 'lg:hidden' : '']"
+          >
             {{ section.title }}
           </div>
-          <div v-else class="h-4"></div>
+          <div v-if="isCollapsed" class="hidden lg:block h-3"></div>
 
+          <!-- روابط الأقسام: تظهر الاسم والأيقونة دائماً على الموبايل -->
           <router-link
             v-for="item in section.items"
             :key="item.path"
@@ -64,11 +74,16 @@
                 ? 'bg-saand-teal text-white shadow-md'
                 : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
             ]"
-            :title="isCollapsed ? item.name : ''"
           >
-            <span class="text-lg flex-shrink-0">{{ item.icon }}</span>
-            <span v-if="!isCollapsed" class="whitespace-nowrap flex-1">{{ item.name }}</span>
-            <span v-if="!isCollapsed && item.badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-saand-primary text-white">
+            <span class="text-xl flex-shrink-0">{{ item.icon }}</span>
+            <!-- النص ظاهر دائماً على الجوال، ويختفي فقط إذا طوى المستخدم شاشة الكمبيوتر -->
+            <span :class="['whitespace-nowrap flex-1', isCollapsed ? 'lg:hidden' : '']">
+              {{ item.name }}
+            </span>
+            <span
+              v-if="item.badge"
+              :class="['px-2 py-0.5 rounded-full text-[10px] font-black bg-saand-primary text-white', isCollapsed ? 'lg:hidden' : '']"
+            >
               {{ item.badge }}
             </span>
           </router-link>
@@ -76,13 +91,13 @@
       </div>
 
       <!-- تذييل القائمة -->
-      <div class="p-4 border-t border-slate-700/60 dark:border-slate-800 space-y-3">
+      <div class="p-4 border-t border-slate-700/60 dark:border-slate-800 space-y-3 flex-shrink-0">
         <router-link
           to="/"
           class="flex items-center justify-center gap-2 w-full py-2.5 px-3 bg-slate-800/80 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200 transition"
         >
           <span class="text-base">🌐</span>
-          <span v-if="!isCollapsed">معاينة الموقع العام ↗</span>
+          <span :class="[isCollapsed ? 'lg:hidden' : '']">معاينة الموقع العام ↗</span>
         </router-link>
       </div>
     </aside>
