@@ -1,16 +1,35 @@
 import axios from 'axios';
 
-// توجيه الطلبات إلى سيرفرك الحي المرفوع على Render
+// 1. الفحص التلقائي للبيئة (هل المتصفح يعمل على جهازك المحلي؟)
+const isLocalhost = typeof window !== 'undefined' && (
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1' ||
+  window.location.hostname.endsWith('.local')
+);
+
+// 2. التبديل الذكي بين رابط السيرفر المحلي ورابط Render السحابي
+const getBaseUrl = () => {
+  // إذا وُجد متغير بيئة مخصص في ملف .env
+  if (import.meta.env && import.meta.env.VITE_API_BASE_URL) {
+    return import.meta.env.VITE_API_BASE_URL;
+  }
+  // التبديل التلقائي
+  return isLocalhost
+    ? 'http://127.0.0.1:8000/api/v1'                   // مسار السيرفر المحلي (Localhost)
+    : 'https://saand-khotta-1.onrender.com/api/v1';    // مسار سيرفر Render السحابي (Live Production)
+};
+
+// 3. إنشاء كائن Axios الموحد
 const api = axios.create({
-  baseURL: 'https://saand-khotta-1.onrender.com/api/v1',
+  baseURL: getBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   },
-  timeout: 30000, // مهلة 30 ثانية تمنع أخطاء انقطاع الشبكة في السحابة
+  timeout: 30000,
 });
 
-// اعتراض الطلبات لحقن توكن Sanctum تلقائياً
+// 4. اعتراض الطلبات لحقن توكن المصادقة Sanctum تلقائياً
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('saand_token');
   if (token) {
@@ -21,7 +40,7 @@ api.interceptors.request.use((config) => {
   return Promise.reject(error);
 });
 
-// معالجة انتهاء الجلسة
+// 5. معالجة انتهاء الجلسة التلقائية
 api.interceptors.response.use(
   (response) => response,
   (error) => {
