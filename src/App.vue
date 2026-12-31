@@ -1,9 +1,9 @@
 <template>
   <div class="relative min-h-screen bg-saand-bg dark:bg-slate-950 text-saand-dark dark:text-slate-100 transition-colors duration-200">
 
-    <!-- 1. واجهة الموقع العام (تحتفظ بجميع وظائفها ومكوناتها دون أي تغيير) -->
+    <!-- 1. واجهة الموقع العام -->
     <template v-if="!isAdminRoute">
-      <!-- شريط مؤشر التقدم في القراءة -->
+      <!-- شريط مؤشر التقدم في القراءة العلوي -->
       <div class="fixed top-0 left-0 right-0 h-1 z-[100] bg-transparent pointer-events-none">
         <div
           class="h-full bg-gradient-to-r from-saand-teal to-saand-primary dark:from-emerald-400 dark:to-saand-teal transition-all duration-100 ease-out shadow-sm"
@@ -40,7 +40,7 @@
           v-if="showBackToTop"
           @click="scrollToTop"
           :class="[
-            'fixed bottom-20 md:bottom-6 z-50 p-3.5 rounded-2xl bg-saand-primary hover:bg-saand-dark dark:bg-saand-teal dark:hover:bg-[#12667d] text-white shadow-xl hover:shadow-2xl transition-all duration-200 flex items-center justify-center group focus:outline-none focus:ring-2 focus:ring-saand-teal',
+            'fixed bottom-20 md:bottom-6 z-40 p-3.5 rounded-2xl bg-saand-primary hover:bg-saand-dark dark:bg-saand-teal dark:hover:bg-[#12667d] text-white shadow-xl hover:shadow-2xl transition-all duration-200 flex items-center justify-center group focus:outline-none focus:ring-2 focus:ring-saand-teal',
             langStore.isRTL ? 'left-6' : 'right-6'
           ]"
           :title="langStore.t('common.backToTop')"
@@ -50,6 +50,9 @@
           </svg>
         </button>
       </Transition>
+
+      <!-- المساعد الذكي التفاعلي لمنصة سند (Chatbot) -->
+      <SanadChatbot />
     </template>
 
     <!-- 2. لوحة الإدارة المنفصلة (تستقل كلياً بغلافها الخاص) -->
@@ -66,12 +69,12 @@ import { useRoute } from 'vue-router';
 import HeaderNav from './components/layout/HeaderNav.vue';
 import FooterNav from './components/layout/FooterNav.vue';
 import BottomNav from './components/layout/BottomNav.vue';
+import SanadChatbot from './components/common/SanadChatbot.vue';
 import { useLangStore } from './stores/lang';
 
 const route = useRoute();
 const langStore = useLangStore();
 
-// التحقق عما إذا كان المسار الحالي يتبع للوحة الإدارة
 const isAdminRoute = computed(() => route.path.startsWith('/admin'));
 
 const scrollProgress = ref(0);

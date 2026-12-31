@@ -81,8 +81,15 @@
       </div>
     </div>
 
-    <!-- شريط أدوات القراءة الميسرة (لكبار السن وضعاف البصر) -->
+    <!-- شريط أدوات القراءة الميسرة والنطق الصوتي لذوي الاحتياج -->
     <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-saand-border dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+
+      <!-- ميزة النطق الصوتي العربي الجديد -->
+      <div class="flex items-center gap-2">
+        <AudioReader :text="article.title + '. ' + article.content" />
+      </div>
+
+      <!-- أدوات حجم الخط -->
       <div class="flex items-center gap-2">
         <span class="text-xs font-bold text-saand-dark dark:text-slate-300 flex items-center gap-1.5 ml-2">
           <span>👓</span>
@@ -115,8 +122,9 @@
         </button>
       </div>
 
+      <!-- خيارات التباين والراحة -->
       <div class="flex items-center gap-1.5">
-        <span class="text-xs font-bold text-saand-dark dark:text-slate-300 ml-2">التباين والراحة:</span>
+        <span class="text-xs font-bold text-saand-dark dark:text-slate-300 ml-2">التباين:</span>
 
         <button
           @click="readingMode = 'default'"
@@ -138,9 +146,10 @@
               ? 'bg-[#e8d5b5] text-[#3d2e1e] border-[#bda682] shadow-sm ring-2 ring-[#e8d5b5]'
               : 'bg-[#fcf5e5] text-[#5c462e] border-[#e6d7bc] hover:bg-[#f3ebd3]'
           ]"
+          title="نمط الورق الدافئ لتقليل إجهاد العين"
         >
           <span>📜</span>
-          <span>ورقي مريح</span>
+          <span>ورقي</span>
         </button>
 
         <button
@@ -151,6 +160,7 @@
               ? 'bg-black text-yellow-300 border-yellow-400 shadow-md ring-2 ring-yellow-400'
               : 'bg-slate-900 text-yellow-400 border-slate-700 hover:bg-black'
           ]"
+          title="تباين أقصى فائق مخصص لضعاف البصر وكبار السن"
         >
           <span>👁️</span>
           <span>تباين عالٍ</span>
@@ -214,6 +224,7 @@ import { useAuthStore } from '../stores/auth';
 import api from '../services/api';
 import ArticleCard from '../components/common/ArticleCard.vue';
 import ShareButton from '../components/common/ShareButton.vue';
+import AudioReader from '../components/common/AudioReader.vue';
 
 const route = useRoute();
 const authStore = useAuthStore();
@@ -221,7 +232,6 @@ const authStore = useAuthStore();
 const article = ref(null);
 const isLoading = ref(true);
 
-// جلب المقال ومحتواه كاملاً من الـ Backend
 const fetchArticleDetails = async () => {
   isLoading.value = true;
   try {
